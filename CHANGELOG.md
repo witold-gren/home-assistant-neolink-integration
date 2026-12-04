@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - 2026-12-04
+
+- The SD card list tells dashboards which recording is being copied right now (`active`), with
+  the Neolink app 0.4.2 or newer. Before, every recording waiting in the copy queue looked as if
+  it was being copied. With an older app `active` is false and dashboards keep the old look.
+
 ## 0.4.0 - 2026-11-17
 
 - **Live view option** (Configure on the integration): **WebRTC only** (the new default) or

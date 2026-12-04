@@ -7,8 +7,8 @@ A camera entity tells where in its `sd_recordings` attribute: `{"list": "neolink
   keeps, at once; `refresh: true` makes the bridge search the card again in the background (it
   wakes the camera), `thumbnails` asks for the covers of these files. Each recording: `file`
   (`YYYY-MM-DD/HHMMSS-HHMMSS.mp4`, as in the media folder), `start`, `end` (the camera's local
-  time), `kinds`, `size`, `local`, `downloading` and `thumbnail` (a signed URL, or null until the
-  bridge has the cover).
+  time), `kinds`, `size`, `local`, `downloading` (queued or being copied), `active` (the one
+  being copied right now) and `thumbnail` (a signed URL, or null until the bridge has the cover).
 - `neolink/sd_download` (`entity_id`, `files`): copies these recordings to the media folder, one
   after another, in the background.
 
@@ -78,6 +78,8 @@ def listing(
                 "size": r.get("size"),
                 "local": bool(r.get("local")),
                 "downloading": bool(r.get("downloading")),
+                # The one being copied right now (bridge 0.4.2 and later); the rest wait
+                "active": bool(r.get("active")),
                 # Why the last copy of this file failed (bridge 0.3.1 and later), else None
                 "copy_error": r.get("copy_error"),
                 "thumbnail": async_sign_path(

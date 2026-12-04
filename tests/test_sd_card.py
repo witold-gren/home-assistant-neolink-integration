@@ -18,7 +18,8 @@ RECORDINGS = [
         "kinds": "pir",
         "size": 5501986,
         "local": False,
-        "downloading": False,
+        "downloading": True,
+        "active": True,
         "thumbnail": True,
         "copy_error": "Simultaneous subscription, Some(0)",
     },
@@ -86,6 +87,9 @@ async def test_the_list_has_signed_thumbnails(
     # Why a copy failed reaches the dashboard; none when the bridge says nothing
     assert first["copy_error"] == "Simultaneous subscription, Some(0)"
     assert second["copy_error"] is None
+    # Only the one being copied now is active; an older bridge says nothing (not active)
+    assert (first["downloading"], first["active"]) == (True, True)
+    assert (second["downloading"], second["active"]) == (False, False)
     assert bridge.commands[-1]["args"] == {
         "refresh": True,
         "thumbnails": ["2026-10-15/122559-122609.mp4"],
