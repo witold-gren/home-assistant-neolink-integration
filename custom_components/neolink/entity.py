@@ -58,8 +58,8 @@ class NeolinkEntity(Entity):
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self._client.add_listener(self.async_write_ha_state))
 
-    async def _command(self, command: str, **args: Any) -> None:
+    async def _command(self, command: str, **args: Any) -> Any:
         try:
-            await self._client.command(command, self._camera, **args)
+            return await self._client.command(command, self._camera, **args)
         except NeolinkError as err:
             raise HomeAssistantError(f"{self._camera}: {err}") from err

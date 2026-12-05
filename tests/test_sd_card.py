@@ -50,6 +50,7 @@ async def test_the_camera_tells_where_its_card_is(
     assert hass.states.get("camera.g330").attributes["sd_recordings"] == {
         "list": "neolink/sd_recordings",
         "download": "neolink/sd_download",
+        "wakes_camera": True,
     }
 
 

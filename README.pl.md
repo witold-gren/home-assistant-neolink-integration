@@ -155,6 +155,28 @@ automation:
           latest: true
 ```
 
+Akcja odpowiada, ile nagrań zleciła teraz i ile czeka w kolejce kamery (`response_variable`,
+dla każdej kamery: `queued`, `pending`); oba równe 0 oznaczają, że cały zakres jest już w folderze
+mediów. Gdy kamera jest nieosiągalna, akcja kończy się błędem. Nagranie, którego nie udało się
+skopiować, następne wywołanie dopisuje do kolejki ponownie, więc automatyzacja może powtarzać akcję,
+aż niczego nie będzie brakować:
+
+```yaml
+      - repeat:
+          sequence:
+            - action: neolink.sync_recordings
+              target:
+                entity_id: camera.<camera>
+              data:
+                hours: 24
+              response_variable: sync
+            - if: "{{ sync['camera.<camera>'].pending > 0 }}"
+              then:
+                - wait_template: "{{ not is_state('sensor.<camera>_recordings_sync', 'syncing') }}"
+                  timeout: "03:00:00"
+          until: "{{ sync['camera.<camera>'].pending == 0 or repeat.index >= 5 }}"
+```
+
 ## Kamery bateryjne
 
 Kamery bateryjne większość czasu śpią, a każde wybudzenie kosztuje baterię. Integracja jest

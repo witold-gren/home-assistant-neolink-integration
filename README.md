@@ -153,6 +153,28 @@ automation:
           latest: true
 ```
 
+The action answers how many recordings it queued now and how many wait in the camera's queue
+(`response_variable`, per camera: `queued`, `pending`); both 0 means the range is already in the
+media folder. A camera that cannot be reached fails the action instead. A recording that failed to
+copy is queued again by the next call, so an automation can repeat the action until nothing is
+missing:
+
+```yaml
+      - repeat:
+          sequence:
+            - action: neolink.sync_recordings
+              target:
+                entity_id: camera.<camera>
+              data:
+                hours: 24
+              response_variable: sync
+            - if: "{{ sync['camera.<camera>'].pending > 0 }}"
+              then:
+                - wait_template: "{{ not is_state('sensor.<camera>_recordings_sync', 'syncing') }}"
+                  timeout: "03:00:00"
+          until: "{{ sync['camera.<camera>'].pending == 0 or repeat.index >= 5 }}"
+```
+
 ## Battery cameras
 
 Battery cameras spend most of their time asleep, and every wake-up costs battery. The integration

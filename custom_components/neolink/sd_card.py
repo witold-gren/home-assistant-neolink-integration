@@ -42,9 +42,15 @@ THUMBNAIL_LINK = timedelta(hours=1)
 FILE = re.compile(r"^\d{4}-\d{2}-\d{2}/\d{6}-\d{6}\.mp4$")
 
 
-def sd_recordings_attribute() -> dict[str, str]:
-    """What a camera tells a dashboard about its SD card."""
-    return {"list": LIST_COMMAND, "download": DOWNLOAD_COMMAND}
+def sd_recordings_attribute() -> dict[str, Any]:
+    """
+    What a camera tells a dashboard about its SD card.
+
+    `wakes_camera`: reading the card wakes the camera. Neolink serves battery and 4G
+    cameras only, so it is always true: a dashboard shows the kept list and reads the
+    card only when asked (a "Sync" button).
+    """
+    return {"list": LIST_COMMAND, "download": DOWNLOAD_COMMAND, "wakes_camera": True}
 
 
 def thumbnail_path(camera: str, file: str) -> str:

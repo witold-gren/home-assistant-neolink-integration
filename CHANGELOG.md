@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 - 2026-12-05
+
+- A camera's `sd_recordings` attribute says `wakes_camera: true`: reading the card of a
+  battery or 4G camera wakes it, so a dashboard can show the kept list and read the card
+  only when asked (a "Sync" button) instead of on every opening.
+- `neolink.sync_recordings` answers how many recordings it queued now and how many wait in the
+  camera's queue (`queued`, `pending`, with `response_variable`), so an automation can repeat it
+  until nothing is missing; a camera out of reach fails the action. Without `response_variable`
+  it works as before.
+
 ## 0.4.1 - 2026-12-04
 
 - The SD card list tells dashboards which recording is being copied right now (`active`), with

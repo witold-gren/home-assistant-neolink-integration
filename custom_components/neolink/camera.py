@@ -87,10 +87,21 @@ class NeolinkCamera(NeolinkEntity, Camera):
         # Connecting to this URL wakes the camera; the bridge disconnects it when idle.
         return self._source
 
-    async def async_sync_recordings(self, hours: int, latest: bool) -> None:
+    async def async_sync_recordings(self, hours: int, latest: bool) -> dict[str, int]:
         """Copy the SD card recordings of the last `hours` that Home Assistant lacks (see
-        `neolink.sync_recordings`); the bridge works in the background."""
-        await self._command("sd_sync", hours=hours, latest=latest)
+        `neolink.sync_recordings`); the bridge works in the background.
+
+        Answers how many were queued now and how many wait in the queue of the camera (this
+        one included), so an automation can tell a card already copied (both 0) from one still
+        coming; a camera that cannot be reached raises instead.
+        """
+        answer = await self._command("sd_sync", hours=hours, latest=latest)
+        answer = answer if isinstance(answer, dict) else {}
+        pending = answer.get("pending")
+        return {
+            "queued": int(answer.get("queued") or 0),
+            "pending": len(pending) if isinstance(pending, list) else int(pending or 0),
+        }
 
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None

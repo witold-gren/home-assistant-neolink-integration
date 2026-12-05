@@ -69,6 +69,10 @@ class FakeBridge:
     def __init__(self) -> None:
         self.cameras: dict[str, dict[str, Any]] = {"G330": copy.deepcopy(CAMERA)}
         self.commands: list[dict[str, Any]] = []
+        # The recordings an sd_sync finds missing on the disk
+        self.sd_missing: list[str] = []
+        # An error the app answers sd_sync with (the camera out of reach)
+        self.sd_sync_error: str | None = None
         self.snapshots: list[dict[str, str]] = []
         self.cached: bytes | None = JPEG
         self.event: bytes | None = None
@@ -140,8 +144,20 @@ class FakeBridge:
             return {"type": "result", "id": req["id"], "success": False, "error": "camera asleep"}
         elif req["command"] == "siren" and "on" in args:
             cam["siren_on"] = args["on"]
+        elif req["command"] == "sd_sync" and self.sd_sync_error:
+            error = self.sd_sync_error
+            return {"type": "result", "id": req["id"], "success": False, "error": error}
         elif req["command"] == "sd_sync":
             cam["sd_sync"] = {"running": True, "total": 0, "done": 0, "failed": 0}
+            # As the app answers: how many were queued now and the files waiting in the queue.
+            await self.push(cam["name"])
+            missing = list(self.sd_missing)
+            return {
+                "type": "result",
+                "id": req["id"],
+                "success": True,
+                "result": {"queued": len(missing), "pending": missing},
+            }
         elif req["command"] == "sd_recordings":
             return {"type": "result", "id": req["id"], "success": True, "result": self.sd_list}
         await self.push(cam["name"])
